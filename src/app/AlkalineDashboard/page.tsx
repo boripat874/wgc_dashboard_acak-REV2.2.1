@@ -412,14 +412,23 @@ export default function AlkalineDashboard() {
         </div>
 
         {/* Section เลือกวันที่ฝั่งขวา */}
-        <SectionChooseDate
+        {/* <SectionChooseDate
           period={period}
           date_start={date_start}
           date_end={date_end}
           onChangePeriod={(val) => setPeriod(val)}
           onChangeDate_start={(val) => setDate_start(val)}
           onChangeDate_end={(val) => setDate_end(val)}
-        />
+        /> */}
+
+        <SectionChooseDate
+        period={period}
+        date_start={date_start}
+        date_end={date_end}
+        onChangePeriod={(val) => setPeriod(val)}
+        onChangeDate_start={(val) => setDate_start(val)}
+        onChangeDate_end={(val) => setDate_end(val)}
+      />
       </div>
 
 
@@ -451,7 +460,7 @@ export default function AlkalineDashboard() {
               ColorChart: ColorChart,
               bgColorChartContainer: bgColorChartContainer,
               ColorHeaderChart: ColorHeaderChart,
-              chartColor: chartColor1,
+              chartColor: "#EE9A98",
               LegendName: "TANK 1 (kg)"
             }}
           />
@@ -466,7 +475,7 @@ export default function AlkalineDashboard() {
               ColorChart: ColorChart,
               bgColorChartContainer: bgColorChartContainer,
               ColorHeaderChart: ColorHeaderChart,
-              chartColor: chartColor1,
+              chartColor: "#757BF5",
               LegendName: "TANK 2 (kg)"
             }}
           />
@@ -482,8 +491,8 @@ export default function AlkalineDashboard() {
                 ColorChart: ColorChart,
                 bgColorChartContainer: bgColorChartContainer,
                 ColorHeaderChart: ColorHeaderChart,
-                chartColor1: chartColor1,
-                chartColor2: chartColor2,
+                chartColor1: "#A45C99",
+                chartColor2: "#39BBF2",
               }}
             />
 
@@ -500,7 +509,7 @@ export default function AlkalineDashboard() {
                 ColorChart: ColorChart,
                 bgColorChartContainer: bgColorChartContainer,
                 ColorHeaderChart: ColorHeaderChart,
-                chartColor1: chartColor1,
+                chartColor1: "#2BC98F",
                 chartColor2: chartColor2,
                 LegendName: "Mixer TANK 3 (L)"
               }}
@@ -519,7 +528,7 @@ export default function AlkalineDashboard() {
                 ColorChart: ColorChart,
                 bgColorChartContainer: bgColorChartContainer,
                 ColorHeaderChart: ColorHeaderChart,
-                chartColor1: chartColor1,
+                chartColor1: "#F3B31E",
                 chartColor2: chartColor2,
                 LegendName: "Store TANK 4 (L)"
               }}
@@ -531,7 +540,8 @@ export default function AlkalineDashboard() {
             {/* Alkali Used */}
             <ChartPieUsed
               tank = {{
-                Iitlename: "PD1 PD2 PD3 NaOH Used",
+                // Iitlename: "PD1 PD2 PD3 NaOH Used", Usage distribution
+                Iitlename: "Usage distribution",
                 subTitle: "สัดส่วนที่ใช้ไปจาก Tank Store (Liter)",
                 key_value:"NaOH",
                 Data: alkaliPieData,

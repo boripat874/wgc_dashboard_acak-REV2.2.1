@@ -32,52 +32,64 @@ interface ModeCardData {
   textColor: string;
 }
  
-export const TankCard: React.FC<{ tank: TankCardData }> = ({ tank }) => (
-    <div className={`${tank.bgColor} card_realtime_tank`}>
+export const TankCard: React.FC<{ tank: TankCardData }> = ({ tank }) => {
+  // คำนวณเปอร์เซ็นต์สำหรับ LiquidGauge (ตัวอย่างอ้างอิงจากระยะสูงสุด)
+  const levelPercent = tank.value_mm ? (Number(tank.value_mm) / 2000) * 100 : 0;
 
-      <div className="flex flex-col">
+  return (
+    <div className="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-600 flex flex-col justify-between h-[220px]">
 
-        <div className="mb-2">
+      {/* Header: Title & Subtitle */}
+      <div>
+        <h3 className="text-sm font-bold  leading-snug">
+          {tank.title}
+        </h3>
+        <p className="text-xs font-medium mt-0.5">
+          ({tank.subtitle})
+        </p>
+      </div>
 
-          <p className={`card_realtime_text_title ${tank.textColor}`}>
-              {tank.title}
-          </p>
-
-          {/* <p className={`card_realtime_text_subtitle ${tank.textColor}`}>
-            {tank.subtitle}
-          </p> */}
-        </div>
-
-        <div className='flex flex-col justify-end items-end'>
-          <div className='flex flex-row'>
-
-              <p className={`card_realtime_value_tank ${tank.textColor}`}> {Number(tank.value_kg).toLocaleString('en-US', {minimumFractionDigits: 2,maximumFractionDigits: 2})} </p>
-              <p className={`w-10 pl-3 text-start ${tank.textColor}`}>kg</p>
-
+      {/* Body: Value Metrics & Liquid Gauge */}
+      <div className="flex items-end justify-between">
+        {/* รายการแสดงผล Mass, Vol, Lvl */}
+        <div className="space-y-2.5 text-xs w-full pr-3">
+          <div className="flex justify-between items-center">
+            <span className="text-slate-400 font-semibold uppercase">MASS</span>
+            <div className="text-right">
+              <span className="font-bold  text-sm">
+                {Number(tank.value_kg).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+              </span>
+              <span className="text-slate-400 ml-2 font-medium">kg</span>
+            </div>
           </div>
 
-          <div className='flex flex-row '>
-
-              <p className={`card_realtime_value_tank ${tank.textColor}`}> {Number(tank.value_m3).toLocaleString('en-US', {minimumFractionDigits: 2,maximumFractionDigits: 2})} </p>
-              <p className={`w-10 pl-3 text-start ${tank.textColor}`}>m³</p>
-
+          <div className="flex justify-between items-center">
+            <span className="text-slate-400 font-semibold uppercase">VOL</span>
+            <div className="text-right">
+              <span className="font-bold  text-sm">
+                {Number(tank.value_m3).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+              </span>
+              <span className="text-slate-400 ml-2 font-medium">m³</span>
+            </div>
           </div>
-          {tank.value_mm && (
-            <div className='flex flex-row '>
 
-                <p className={`card_realtime_value_tank ${tank.textColor}`}> {Number(tank.value_mm).toLocaleString('en-US', {minimumFractionDigits: 2,maximumFractionDigits: 2})} </p>
-                <p className={`w-10 pl-3 text-start ${tank.textColor}`}>mm</p>
-
+          {tank.value_mm !== undefined && (
+            <div className="flex justify-between items-center">
+              <span className="text-slate-400 font-semibold uppercase">LVL</span>
+              <div className="text-right">
+                <span className="font-bold  text-sm">
+                  {Number(tank.value_mm).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                </span>
+                <span className="text-slate-400 ml-2 font-medium">mm</span>
+              </div>
             </div>
           )}
         </div>
 
-      </div>
-
-
-      {tank.value_mm && (
-        <div className="ml-3 pt-3">
-          <LiquidGauge
+        {/* แถบแสดงระดับสารเคมี */}
+        {tank.value_mm !== undefined && (
+          <div className="flex-shrink-0">
+            <LiquidGauge
             value={Number(tank.value_mm) / 38}
             // className="w-[50px] h-[200px]"
             height={100}
@@ -85,51 +97,53 @@ export const TankCard: React.FC<{ tank: TankCardData }> = ({ tank }) => (
             fillColor="#178BCA"
             showLabel={false}
           />
-        </div>
-      )}
+          </div>
+        )}
+      </div>
     </div>
   );
+};
 
 export const TankCardSummary: React.FC<{ tank: TankCardData }> = ({ tank }) => (
-  <div className={`${tank.bgColor} card_realtime_tank`}>
+  <div className={`p-5 rounded-2xl flex flex-col items-center w-full max-w-xs shadow-sm  bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-600`}>
       
-      <div className="flex flex-col">
+    {/* Header Section */}
+    <div className="mb-2 text-center">
+      <p className={`text-sm font-bold uppercase tracking-wide  ${tank.textColor || ''}`}>
+        {tank.title}
+      </p>
+      <p className="text-[#a07ba1] text-xs  font-bold uppercase tracking-wide mt-1">
+        {tank.func} {/* หรือเปลี่ยนเป็น tank.subtitle หากข้อมูลอยู่ใน subtitle */}
+      </p>
+    </div>
 
-        <div>
-
-          <p className={`${tank.textColor} text-xs sm:text-sm font-inter font-bold leading-5 sm:leading-6 text-center `}>
-            {tank.title}
-          </p>
-
-          {/* <p className={` ${tank.textColor} text-[10px] sm:text-sm pb-2 font-inter font-bold text-center`}>
-            {tank.subtitle}
-          </p> */}
-
-          <p className={` ${tank.textColor} text-[14px] sm:text-sm pb-2 font-inter font-bold text-center`}>
-            {tank.func}
-          </p>
-
-        </div>
-
-        <div className='flex flex-col justify-end items-end gap-y-1 pr-9'>
-
-          <div className='flex flex-row'>
-
-              <p className={` ${tank.textColor} w-[100px] text-2xl sm:text-base pr-2 font-inter font-normal leading-8 sm:leading-4 lg:leading-[25px] text-end`}> {Number(tank.value_kg).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} </p>
-              <p className={`w-10 pl-3 text-start ${tank.textColor}`}>kg</p>
-
-          </div>
-
-          <div className='flex flex-row '>
-
-              <p className={` ${tank.textColor} w-[100px] text-2xl sm:text-base pr-2 font-inter font-normal leading-8 sm:leading-4 lg:leading-[25px] text-end`}> {Number(tank.value_m3).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} </p>
-              <p className={`w-10 pl-3 text-start ${tank.textColor}`}>m³</p>
-
-          </div>
-
-        </div>
-
+    {/* Inner Card (White Box) */}
+    <div className=" rounded-2xl shadow-[0px_2px_8px_rgba(0,0,0,0.04)] border border-slate-100 dark:border-slate-600 w-full px-4 py-2 flex flex-col items-center">
+      
+      {/* Top Value: Kilograms */}
+      <div className="text-center w-full">
+        <p className=" text-lg font-bold font-inter tracking-tight">
+          {Number(tank.value_kg).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+        </p>
+        <p className="text-[#a0aec0] text-[10px] font-bold uppercase tracking-wider mt-1">
+          Total Kilograms
+        </p>
       </div>
+
+      {/* Divider */}
+      <hr className="w-[85%] border-gray-100 dark:border-slate-600 my-2" />
+
+      {/* Bottom Value: Cubic Meters */}
+      <div className="text-center w-full">
+        <p className=" text-lg font-bold font-inter tracking-tight">
+          {Number(tank.value_m3).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+        </p>
+        <p className="text-[#a0aec0] text-[10px] font-bold uppercase tracking-wider mt-1">
+          Cubic Meters
+        </p>
+      </div>
+
+    </div>
 
   </div>
 );

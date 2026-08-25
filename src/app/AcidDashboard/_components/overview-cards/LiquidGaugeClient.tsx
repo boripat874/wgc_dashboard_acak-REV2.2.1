@@ -94,49 +94,25 @@ export const LiquidGauge: React.FC<RectangularGaugeProps> = ({
   borderColor = '#ccc',
   showLabel = true,
 }) => {
-    const clampedValue = Math.min(100, Math.max(0, value));
+  
+  const clampedValue = Math.min(100, Math.max(0, value));
   const fillPercentage = `${clampedValue}%`;
 
   return (
     <div
-      // สไตล์ภายนอก: กำหนดขนาด, กรอบ, และทำให้เป็น Container หลักแบบ Relative
-      className="rounded-sm overflow-hidden relative mx-auto" // mx-auto ใช้จัดให้อยู่กลาง
-      style={{
-        width: width,
-        height: height,
-        border: `2px solid ${borderColor}`,
-        backgroundColor: '#f0f0f0', 
-      }}
+      className="relative overflow-hidden rounded-full bg-slate-100/80 shadow-inner flex flex-col justify-end"
+      style={{ width: `${width}px`, height: `${height}px` }}
     >
-      {/* แถบสีเติมเต็ม (Fill Bar) */}
+      {/* แถบของเหลวเติมจากล่างขึ้นบน */}
       <div
+        className="w-full rounded-b-full transition-all duration-700 ease-out"
         style={{
-          // *** ส่วนสำคัญ: ควบคุมความสูง (Height) ตามค่า Value ***
-          width: '100%', 
-          height: fillPercentage,
+          height: `${clampedValue}%`,
           backgroundColor: fillColor,
-          transition: 'height 0.8s ease-out',
-          
-          // *** ส่วนสำคัญที่ 2: ตั้งค่าให้อยู่ที่ขอบล่าง (Bottom: 0) ***
-          position: 'absolute',
-          bottom: 0, 
+          // ไล่เฉดสีอ่อนไปเข้มเล็กน้อยเหมือนในรูป
+          backgroundImage: 'linear-gradient(to top, rgba(0,0,0,0.15), transparent)',
         }}
       />
-
-      {/* Label ตัวเลขแสดงค่าเปอร์เซ็นต์ */}
-      {showLabel && (
-        <div
-          // ใช้ Tailwind ในการจัดตำแหน่งและสไตล์ข้อความ
-          className="absolute inset-0 flex items-center justify-center font-bold text-lg pointer-events-none"
-          style={{
-            // ปรับสีข้อความตามความสว่างของพื้นหลังที่ถูกเติม
-            color: clampedValue > 50 ? 'white' : 'black', 
-            textShadow: clampedValue > 50 ? '0 0 3px rgba(0,0,0,0.5)' : 'none',
-          }}
-        >
-          {clampedValue}%
-        </div>
-      )}
     </div>
   );
 };

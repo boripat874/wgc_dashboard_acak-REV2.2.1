@@ -61,44 +61,6 @@ export function OverviewCardsGroup() {
 
     <div className="grid gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-5 2xl:gap-7.5">
 
-      {/* NaOH Fill */}
-      {/* <OverviewCard
-        label="Total NaOH Fill today"
-        data={{
-          ...views,
-          value: compactFormat(views.value),
-        }}
-        Icon={icons.NaOH}
-      /> */}
-
-      {/* Total NaOH Used */}
-      {/* <OverviewCard
-        label="Total NaOH Transfers today"
-        data={{
-          ...profit,
-          value: compactFormat(profit.value),
-        }}
-        Icon={icons.NaOH_2}
-      /> */}
-
-      {/* <OverviewCard
-        label="Total HCI Fill today"
-        data={{
-          ...products,
-          value: compactFormat(products.value),
-        }}
-        Icon={icons.HCI}
-      /> */}
-
-      {/* <OverviewCard
-        label="Total HCI Transfers today"
-        data={{
-          ...users,
-          value: compactFormat(users.value),
-        }}
-        Icon={icons.HCI_2}
-      /> */}
-
       <TankCard tank={{ 
         title: 'HCI Fill TANK 1 (101H)', 
         subtitle:'TANK 1 (101H)', 

@@ -229,7 +229,7 @@ export const ChartRecieve: React.FC<{ tank: IF_ChartRecieve }> = ({ tank }) => {
                             formatter={(value: any) => {
                                 const numValue = Number(value);
                                 if (isNaN(numValue)) return [value, tank.key_value];
-                                return [new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(numValue), tank.key_value];
+                                return [new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(numValue), tank.LegendName];
                             }}
                         />
                         
@@ -315,7 +315,6 @@ export const ChartMix: React.FC<{ tank: IF_ChartMix }> = ({ tank }) => {
                     
                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridColor} />
                         
-             
                         <XAxis 
                             dataKey="name" 
                             fontSize={10} 
@@ -328,7 +327,6 @@ export const ChartMix: React.FC<{ tank: IF_ChartMix }> = ({ tank }) => {
                             height={50}
                         />
                         
-           
                         <YAxis 
                             fontSize={11} 
                             tick={{ fill: axisTextColor }} 
@@ -340,8 +338,9 @@ export const ChartMix: React.FC<{ tank: IF_ChartMix }> = ({ tank }) => {
                             domain={[0, 'auto']} // <--- ให้เริ่มจาก 0 ถึงค่าสูงสุดอัตโนมัติ เพื่อให้กระจาย tick สวยงาม
                         />
                         
+                        {/* Tooltip: ปรับสไตล์ให้ดูเป็นกล่องเรียบหรู มีเงา (Shadow) */}
                         <Tooltip 
-                            cursor={{ fill: isDarkMode ? '#374151' : '#F3F4F6', opacity: 0.4 }} // สีพื้นหลังเวลาเอาเมาส์ชี้
+                            cursor={{ fill: isDarkMode ? '#374151' : '#F3F4F6', opacity: 0.4 }} 
                             contentStyle={{ 
                                 backgroundColor: tooltipBg, 
                                 border: 'none', 
@@ -350,10 +349,14 @@ export const ChartMix: React.FC<{ tank: IF_ChartMix }> = ({ tank }) => {
                             }}
                             labelStyle={{ color: tooltipText, fontWeight: 'bold', marginBottom: '4px' }}
                             itemStyle={{ fontWeight: '500' }}
-                            formatter={(value: any) => {
+                            // 💡 แก้ไขตรง formatter โดยรับพารามิเตอร์ name เข้ามาด้วย
+                            formatter={(value: any, name: any) => {
                                 const numValue = Number(value);
-                                if (isNaN(numValue)) return [value, tank.key_value];
-                                return [new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(numValue), tank.key_value];
+                                if (isNaN(numValue)) return [value, name];
+                                return [
+                                    new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(numValue), 
+                                    name // <--- เปลี่ยนจาก tank.key_value เป็น name
+                                ];
                             }}
                         />
                         
@@ -365,7 +368,7 @@ export const ChartMix: React.FC<{ tank: IF_ChartMix }> = ({ tank }) => {
                         <Bar 
                             dataKey="main_volume" 
                             fill={tank.chartColor1} 
-                            name={tank.key_value} 
+                            name={`${tank.key_value} (L)`} 
                             radius={[4, 4, 0, 0]} 
                             maxBarSize={16} 
                         />
@@ -373,7 +376,7 @@ export const ChartMix: React.FC<{ tank: IF_ChartMix }> = ({ tank }) => {
                         <Bar 
                             dataKey="ro_volume" 
                             fill={tank.chartColor2} 
-                            name="RO Water"
+                            name="RO Water (L)"
                             radius={[4, 4, 0, 0]} 
                             maxBarSize={16} 
                         />
@@ -491,8 +494,8 @@ export const CharttankMix: React.FC<{ tank: IF_ChartMix }> = ({ tank }) => {
                             itemStyle={{ fontWeight: '500' }}
                             formatter={(value: any) => {
                                 const numValue = Number(value);
-                                if (isNaN(numValue)) return [value, tank.key_value];
-                                return [new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(numValue), tank.key_value];
+                                if (isNaN(numValue)) return [value, tank.LegendName];
+                                return [new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(numValue), tank.LegendName];
                             }}
                         />
                         
@@ -622,7 +625,7 @@ export const CharttankStore: React.FC<{ tank: IF_ChartMix }> = ({ tank }) => {
                             formatter={(value: any) => {
                                 const numValue = Number(value);
                                 if (isNaN(numValue)) return [value, tank.key_value];
-                                return [new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(numValue), tank.key_value];
+                                return [new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(numValue), tank.LegendName];
                             }}
                         />
                         
@@ -796,7 +799,9 @@ export const ChartlineUsed: React.FC<{ tank: IF_ChartlineUsed }> = ({ tank }) =>
                             width={65}
                         />
                         
+                        {/* Tooltip: ปรับสไตล์ให้ดูเป็นกล่องเรียบหรู มีเงา (Shadow) */}
                         <Tooltip 
+                            cursor={{ fill: isDarkMode ? '#374151' : '#F3F4F6', opacity: 0.4 }} 
                             contentStyle={{ 
                                 backgroundColor: tooltipBg, 
                                 border: 'none', 
@@ -805,10 +810,14 @@ export const ChartlineUsed: React.FC<{ tank: IF_ChartlineUsed }> = ({ tank }) =>
                             }}
                             labelStyle={{ color: tooltipText, fontWeight: 'bold', marginBottom: '4px' }}
                             itemStyle={{ fontWeight: '500' }}
+                            // 💡 แก้ไขตรง formatter โดยรับพารามิเตอร์ name เข้ามาด้วย
                             formatter={(value: any, name: any) => {
                                 const numValue = Number(value);
-                                if (isNaN(numValue)) return [value];
-                                return [numValue.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }), tank.LegendName]; 
+                                if (isNaN(numValue)) return [value, name];
+                                return [
+                                    new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(numValue), 
+                                    name // <--- เปลี่ยนจาก tank.key_value เป็น name
+                                ];
                             }}
                         />
                         
@@ -819,7 +828,7 @@ export const ChartlineUsed: React.FC<{ tank: IF_ChartlineUsed }> = ({ tank }) =>
                             strokeWidth={2} 
                             fillOpacity={1}
                             fill={`url(#colorGradient-${tank.Iitlename?.replace(/\s+/g, '-') || 'default'})`} /* 3. เรียกใช้ ID ที่เอาช่องว่างออกแล้ว */
-                            name={tank.key_value} 
+                            name={`${tank.LegendName} (L)`} 
                             activeDot={{ r: 6, strokeWidth: 0, fill: tank.chartColor || '#0ea5e9' }} 
                         />
                     </AreaChart>

@@ -1,12 +1,13 @@
 "use client";
-import { FillOverview } from "@/components/Charts/fill-overview";
-import { UsedDevices } from "@/components/Charts/used-devices";
-import { TransferOverview } from "@/components/Charts/transfer-overview";
-import { TopChannels } from "@/components/Tables/top-channels";
-import { TopChannelsSkeleton } from "@/components/Tables/top-channels/skeleton";
-import { createTimeFrameExtractor } from "@/utils/timeframe-extractor";
+// import { FillOverview } from "@/components/Charts/fill-overview";
+// import { UsedDevices } from "@/components/Charts/used-devices";
+// import { TransferOverview } from "@/components/Charts/transfer-overview";
+// import { TopChannels } from "@/components/Tables/top-channels";
+// import { TopChannelsSkeleton } from "@/components/Tables/top-channels/skeleton";
+// import { createTimeFrameExtractor } from "@/utils/timeframe-extractor";
 import { Suspense } from "react";
 import { OverviewCardsGroup } from "./_components/overview-cards";
+import { format, subHours } from 'date-fns';
 
 import SectionChooseDate from "./_components/SectionChooseDate";
 
@@ -28,9 +29,7 @@ import {
 } from "@/components/Charts/chart"
 
 import useSWR from 'swr';
-import {format, set, subHours} from 'date-fns';
 import { fetcher } from "@/app/utils/fetcher";
-import Null from "tedious/lib/data-types/null";
 
 interface ModeCardData {
   name?: string;
@@ -79,7 +78,7 @@ export default function AlkalineDashboard({ searchParams }: PropsType) {
   const chartColor3 = "#239BA7";
   const chartColor4 = "#60B813";
   const chartColor5 = "#E1AA36";
-  const chartColor6 = "#E13F7C";
+  const chartColor6 = "#ff99ff";
 
   const [ReceiveData, setReceiveData] = useState<ChartDataPoint[]>([]);
   const [ReceiveTank1, setReceiveTank1] = useState<ChartDataPoint[]>([]);
@@ -280,27 +279,25 @@ export default function AlkalineDashboard({ searchParams }: PropsType) {
       const isAutoStart = mode.value === 'Auto Start';
 
       return (
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-5 md:p-6 rounded-2xl bg-gradient-to-r from-purple-800 to-purple-700 text-white shadow-lg w-full gap-4">
+        <div className={`flex flex-col sm:flex-row items-start sm:items-center justify-between p-5 md:p-6 rounded-2xl bg-gradient-to-r from-[#ED9832] to-[#ac6e24] text-white shadow-lg w-full gap-4`}>
           {/* ฝั่งซ้าย: Title & Subtitle */}
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2.5">
+              
               {/* ไอคอนหลอดทดลอง (SVG) */}
               <svg
-                className="w-6 h-6 text-white"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
+                className="w-8 h-8 "
+                viewBox="0 0 640 640"
                 xmlns="http://www.w3.org/2000/svg"
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L5.605 15.12a2 2 0 00-1.801.57l-.392.392a2 2 0 00-.586 1.414V19a2 2 0 002 2h14a2 2 0 002-2v-1.504a2 2 0 00-.586-1.414l-.392-.392zM10 3v4.343a2 2 0 01-.586 1.414l-2.828 2.828"
+                <path 
+                  fill="rgb(255, 255, 255)"
+                  d="M384 64L224 64C206.3 64 192 78.3 192 96C192 113.7 206.3 128 224 128L224 279.5L103.5 490.3C98.6 499 96 508.7 96 518.7C96 550.4 121.6 576 153.3 576L486.7 576C518.3 576 544 550.4 544 518.7C544 508.7 541.4 498.9 536.5 490.3L416 279.5L416 128C433.7 128 448 113.7 448 96C448 78.3 433.7 64 416 64L384 64zM288 279.5L288 128L352 128L352 279.5C352 290.6 354.9 301.6 360.4 311.3L402 384L238 384L279.6 311.3C285.1 301.6 288 290.7 288 279.5z"
                 />
               </svg>
+
               <h2 className="text-xl md:text-2xl font-bold tracking-wide">
-                {mode.title || 'Alkaline Mixer'}
+                {mode.name || 'Alkaline Mixer'}
               </h2>
             </div>
             <p className="text-xs md:text-sm text-purple-200 font-normal">
@@ -358,6 +355,8 @@ export default function AlkalineDashboard({ searchParams }: PropsType) {
 
       <ModeCard mode={{ 
       
+        name: 'Acid Mixer',
+        subtitle: 'Line A operational status and system health',
         title: 'LINE A Mode', 
         value: checkMode(wgcacak?.Auto_Mode_N || 0, wgcacak?.PB_Start_Auto_N || 0), 
         bgColor: `${bgColorHeader}`, 
@@ -365,83 +364,111 @@ export default function AlkalineDashboard({ searchParams }: PropsType) {
 
       }} />
 
-       
+      <div className="w-full p-4 space-y-4">
 
-      <h1 className="font-bold">Read time</h1>
+      {/* Header Section */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          {/* ไอคอนหยดน้ำ (Droplet Icon) */}
+          <svg
+            className="w-5 h-5 text-blue-500 fill-current"
+            viewBox="0 0 24 24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+          </svg>
+          <h1 className="text-lg font-bold text-slate-800 dark:text-slate-200">
+            Tank Levels & Reading Time
+          </h1>
+        </div>
 
-      <hr className="my-4"/>
+        {/* Badge แสดงสถานะ Live Update */}
+        <span className="px-3 py-1 text-xs font-semibold text-slate-500 bg-slate-100 dark:bg-slate-600 dark:text-slate-300 rounded-full border border-slate-200 dark:border-slate-500">
+          Live Update
+        </span>
+      </div>
 
+      {/* Content Cards Container */}
       <Suspense fallback={<OverviewCardsSkeleton />}>
-          <OverviewCardsGroup />
+        <OverviewCardsGroup />
       </Suspense>
+    </div>
 
-      <h1 className="font-bold mt-4">Chart history</h1>
+    {/* Header Analytics Bar */}
+    <div className="flex flex-col mt-2 sm:flex-row sm:items-center justify-between gap-4">
+      
+      {/* Title ฝั่งซ้าย */}
+      <div className="flex items-center gap-2.5">
+        {/* ไอคอน Bar Chart ตามรูปภาพ */}
+        <svg
+          className="w-5 h-5 text-purple-600 fill-current"
+          viewBox="0 0 24 24"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path d="M3 18h18v2H3v-2zm2-5h3v4H5v-4zm6-5h3v9h-3V8zm6-4h3v13h-3V4z" />
+        </svg>
 
-      <hr className="mt-4"/>
+        <h1 className="text-lg font-bold text-slate-800 dark:text-white">
+          Historical Analytics
+        </h1>
+      </div>
 
+      {/* Section เลือกวันที่ฝั่งขวา */}
       <SectionChooseDate
         period={period}
         date_start={date_start}
         date_end={date_end}
-        onChangePeriod={setPeriod}
-        onChangeDate_start={setDate_start}
-        onChangeDate_end={setDate_end}
+        onChangePeriod={(val) => setPeriod(val)}
+        onChangeDate_start={(val) => setDate_start(val)}
+        onChangeDate_end={(val) => setDate_end(val)}
       />
-      {/* <div className="mt-4 grid grid-cols-12 gap-4 md:mt-6 md:gap-6 2xl:mt-9 2xl:gap-7.5">
+    </div>
 
-        <FillOverview
-          className="col-span-12 xl:col-span-7"
-          key={extractTimeFrame("payments_overview")}
-          timeFrame={extractTimeFrame("payments_overview")?.split(":")[1]}
-        />
-
-        <TransferOverview
-          key={extractTimeFrame("weeks_profit")}
-          timeFrame={extractTimeFrame("weeks_profit")?.split(":")[1]}
-          className="col-span-12 xl:col-span-5"
-        />
-
-      </div> */}
-
-      <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-3 gap-2 mt-4 lg:gap-2 w-full">
+      <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-3 mt-4 gap-4 lg:gap-8 w-full">
 
           {/* Recieve */}
           <ChartRecieve
 
             tank = {{
-              Iitlename: "คงเหลือ HCI รวมสูตร (kg)",
+              Iitlename: "คงเหลือ HCI รวมสูตร",
+              subTitle: "Total volume (kilograms)",
               key_value:"HCI",
               Data: ReceiveData,
               ColorChart: ColorChart,
               bgColorChartContainer: bgColorChartContainer,
               ColorHeaderChart: ColorHeaderChart,
-              chartColor: chartColor1
+              chartColor: chartColor1,
+              LegendName: "HCI Total (kg)"
             }}
           />
 
           <ChartRecieve
 
             tank = {{
-              Iitlename: "คงเหลือ HCI TANK 1 (LT101H) รวมสูตร (kg)",
+              Iitlename: "คงเหลือ HCI TANK 1 (LT101H) รวมสูตร",
+              subTitle: "Tank 1 (kilograms)",
               key_value:"HCI",
               Data: ReceiveTank1,
               ColorChart: ColorChart,
               bgColorChartContainer: bgColorChartContainer,
               ColorHeaderChart: ColorHeaderChart,
-              chartColor: chartColor1
+              chartColor: "#EE9A98",
+              LegendName: "TANK 1 (kg)"
             }}
           />
 
           <ChartRecieve
 
             tank = {{
-              Iitlename: "คงเหลือ HCI TANK 2 (LT102H) รวมสูตร (kg)",
+              Iitlename: "คงเหลือ HCI TANK 2 (LT102H) รวมสูตร",
+              subTitle: "Tank 2 (kilograms)",
               key_value:"HCI",
               Data: ReceiveTank2,
               ColorChart: ColorChart,
               bgColorChartContainer: bgColorChartContainer,
               ColorHeaderChart: ColorHeaderChart,
-              chartColor: chartColor1
+              chartColor: "#757BF5",
+              LegendName: "TANK 2 (kg)"
             }}
           />
 
@@ -449,15 +476,15 @@ export default function AlkalineDashboard({ searchParams }: PropsType) {
             {/* Mix */}
             <ChartMix
               tank = {{
-                Iitlename: "HCI & RO Used in Mixer (Liter) TANK 3",
-                subTitle: "ผสมเข้า",
+                Iitlename: "HCI & RO Used in Mixer (Liter)",
+                subTitle: "ผสมเข้า (Liters)",
                 key_value:"HCI",
                 Data: acidRoMixData,
                 ColorChart: ColorChart,
                 bgColorChartContainer: bgColorChartContainer,
                 ColorHeaderChart: ColorHeaderChart,
-                chartColor1: chartColor1,
-                chartColor2: chartColor2,
+                chartColor1: "#A45C99",
+                chartColor2: "#39BBF2",
               }}
             />
 
@@ -465,29 +492,31 @@ export default function AlkalineDashboard({ searchParams }: PropsType) {
 
           <CharttankMix
             tank = {{
-              Iitlename: "คงเหลือ HCI Mixer (Liter) TANK 3",
-              subTitle: "",
+              Iitlename: "คงเหลือ HCI Mixer",
               key_value:"HCI",
+              subTitle: "Tank 3 (Liters)",
               Data: acidTankMixedData,  
               ColorChart: ColorChart,
               bgColorChartContainer: bgColorChartContainer,
               ColorHeaderChart: ColorHeaderChart,
-              chartColor1: chartColor2,
+              chartColor1: "#2BC98F",
               chartColor2: chartColor3,
+              LegendName: "Mixer TANK 3 (L)"
             }}
           />
 
           <CharttankStore
             tank = {{
-              Iitlename: "คงเหลือ HCI Store (Liter) TANK 4",
-              subTitle: "",
+              Iitlename: "คงเหลือ HCI Store",
+              subTitle: "Tank 4 (Liters)",
               key_value:"HCI",
               Data: acidTankStoreData,
               ColorChart: ColorChart,
               bgColorChartContainer: bgColorChartContainer,
               ColorHeaderChart: ColorHeaderChart,
-              chartColor1: chartColor2,
-              chartColor2: chartColor3,
+              chartColor1: "#F3B31E",
+              chartColor2: chartColor2,
+              LegendName: "Store TANK 4 (L)"
             }}
           />
 
@@ -496,71 +525,76 @@ export default function AlkalineDashboard({ searchParams }: PropsType) {
             {/* Acid Used */}
             <ChartPieUsed
               tank = {{
-                Iitlename: "PD1 PD2 PD3 ES HCI Used (Liter)",
-                subTitle: "สัดส่วนที่ใช้ไปจาก Tank Store",
+                Iitlename: "Usage distribution",
+                subTitle: "สัดส่วนที่ใช้ไปจาก Tank Store (Liter)",
                 key_value:"HCI",
                 Data: acidPieData,
                 ColorChart: ColorChart,
                 bgColorChartContainer: bgColorChartContainer,
                 ColorHeaderChart: ColorHeaderChart,
                 chartColor: chartColor1,
+                LegendName: " "
               }}
             />
 
           {/* </div> */}
 
 
-          <div className='grid grid-cols-1 gap-2 lg:max-h-[400px] xl:max-h-[409px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-gray-500'>
+          <div className='grid grid-cols-1 col-span-2 gap-8 lg:max-h-[400px] xl:max-h-[900px]'>
           
             <ChartlineUsed
               tank = {{
-                Iitlename: "PD1 HCI Used (Liter) ",
-                subTitle: "ที่ใช้ไปจาก Tank Store",
+                Iitlename: "PD1 HCI Used",
+                subTitle: "ที่ใช้ไปจาก Tank Store (Liter)",
                 key_value:"HCI",
                 Data: pd1AcidLineConsumedData,
                 ColorChart: ColorChart,
                 bgColorChartContainer: bgColorChartContainer,
                 ColorHeaderChart: ColorHeaderChart,
                 chartColor: chartColor3,
+                LegendName: "PD1"
               }}
             />
 
             <ChartlineUsed
               tank = {{
-                Iitlename: "PD2 HCI Used (Liter)",
-                subTitle: "ที่ใช้ไปจาก Tank Store",
+                Iitlename: "PD2 HCI Used",
+                subTitle: "ที่ใช้ไปจาก Tank Store (Liter)",
                 key_value:"HCI",
                 Data: pd2AcidLineConsumedData,
                 ColorChart: ColorChart,
                 bgColorChartContainer: bgColorChartContainer,
                 ColorHeaderChart: ColorHeaderChart,
                 chartColor: chartColor4,
+                LegendName: "PD2"
               }}
             />
 
             <ChartlineUsed
               tank = {{
-                Iitlename: "PD3 HCI Used (Liter)",
-                subTitle: "ที่ใช้ไปจาก Tank Store",
+                Iitlename: "PD3 NaOH Used",
+                subTitle: "ที่ใช้ไปจาก Tank Store (Liter)",
                 key_value:"HCI",
                 Data: pd3AcidLineConsumedData,
                 ColorChart: ColorChart,
                 bgColorChartContainer: bgColorChartContainer,
                 ColorHeaderChart: ColorHeaderChart,
                 chartColor: chartColor5,
+                LegendName: "PD3"
               }}
             />
 
             <ChartlineUsed
               tank = {{
-                Iitlename: "ES HCI Used (Liter)",
-                subTitle: "ที่ใช้ไปจาก Tank Store",
+                Iitlename: "ES HCI Used",
+                subTitle: "ที่ใช้ไปจาก Tank Store (Liter)",
                 key_value:"HCI",
                 Data: esAcidLineConsumedData,
                 ColorChart: ColorChart,
                 bgColorChartContainer: bgColorChartContainer,
                 ColorHeaderChart: ColorHeaderChart,
                 chartColor: chartColor6,
+                LegendName: "ES"
               }}
             />
 
