@@ -43,6 +43,8 @@ export const acidrecieved = async (c) => {
         const promises_ = await Promise.all(
 
             data_query.map(async (item) => {
+
+              // console.log(item)
     
               const baseDate = new Date(item.UnixTimestamp * 1000); // แปลง Unix Timestamp เป็น Date Object
             
@@ -71,58 +73,64 @@ export const acidrecieved = async (c) => {
 
               const nextStartSec = Math.floor(nextStart.getTime() / 1000);
               const nextEndSec = Math.floor(nextEnd.getTime() / 1000);
+
+              // console.log("nextStartSec >>",nextStartSec)
+              // console.log("nextEndSec >>",nextEndSec)
+
     
               // Query ข้อมูลจากตาราง ScadaDataLogAlkaline วันก่อน
-              const nextrows = await db('ScadaDataLogAcid')
-                .select("*")
-                .where('UnixTimestamp', '>=', nextStartSec)
-                .where('UnixTimestamp', '<=', nextEndSec)
-                .orderBy('UnixTimestamp', 'desc')
-                .first(); // เอาแถวล่าสุดแถวเดียว
+              // const nextrows = await db('ScadaDataLogAcid')
+              //   .select("*")
+              //   .where('UnixTimestamp', '>=', nextStartSec)
+              //   .where('UnixTimestamp', '<=', nextEndSec)
+              //   .orderBy('UnixTimestamp', 'desc')
+              //   .first(); // เอาแถวล่าสุดแถวเดียว
     
               // console.log("rows >>", rows);
     
-              if (nextrows) {
+              // if (nextrows) {
     
-                const System_Data_Fill = nextrows.Fill_Kg_H || 0;
-                const System_Data_Density = nextrows.Density_H || 1;
-                const System_Data_Fill_lastday = item.Fill_Kg_H || 0;
-                const System_Data_Density_lastday = item.Density_H || 1;
+                const System_Data_Fill = item.Fill_Kg_H || 0;
+                const System_Data_Density = item.Density_H || 1;
+                // const System_Data_Fill_lastday = item.Fill_Kg_H || 0;
+                // const System_Data_Density_lastday = item.Density_H || 1;
     
-                const LT_PV_m3_LT_101H = nextrows.LT_PV_m3_LT_101H || 0;
+                const LT_PV_m3_LT_101H = item.LT_PV_m3_LT_101H || 0;
                 const data_remaining_tank1_fill = (LT_PV_m3_LT_101H + 0.8) * 1000;
                 const data_remaining_tank1_fill_total = (data_remaining_tank1_fill * System_Data_Density);
     
-                const LT_PV_m3_LT_101H_lastday = item.LT_PV_m3_LT_101H || 0;
-                const data_remaining_tank1_fill_lastday = (LT_PV_m3_LT_101H_lastday + 0.8) * 1000;
-                const data_remaining_tank1_fill_total_lastday = (data_remaining_tank1_fill_lastday * System_Data_Density_lastday);
+                // const LT_PV_m3_LT_101H_lastday = item.LT_PV_m3_LT_101H || 0;
+                // const data_remaining_tank1_fill_lastday = (LT_PV_m3_LT_101H_lastday + 0.8) * 1000;
+                // const data_remaining_tank1_fill_total_lastday = (data_remaining_tank1_fill_lastday * System_Data_Density_lastday);
     
-                const LT_PV_m3_LT_102H = nextrows.LT_PV_m3_LT_102H || 0;
+                const LT_PV_m3_LT_102H = item.LT_PV_m3_LT_102H || 0;
                 const data_remaining_tank2_fill = (LT_PV_m3_LT_102H + 0.8) * 1000;
                 const data_remaining_tank2_fill_total = (data_remaining_tank2_fill * System_Data_Density);
     
-                const LT_PV_m3_LT_102H_lastday = item.LT_PV_m3_LT_102H || 0;
-                const data_remaining_tank2_fill_lastday = (LT_PV_m3_LT_102H_lastday + 0.8) * 1000;
-                const data_remaining_tank2_fill_total_lastday = (data_remaining_tank2_fill_lastday * System_Data_Density_lastday);
+                // const LT_PV_m3_LT_102H_lastday = item.LT_PV_m3_LT_102H || 0;
+                // const data_remaining_tank2_fill_lastday = (LT_PV_m3_LT_102H_lastday + 0.8) * 1000;
+                // const data_remaining_tank2_fill_total_lastday = (data_remaining_tank2_fill_lastday * System_Data_Density_lastday);
   
     
-                const kg_101H = data_remaining_tank1_fill_total - data_remaining_tank1_fill_total_lastday;
-                const kg_102H = data_remaining_tank2_fill_total - data_remaining_tank2_fill_total_lastday;
+                // const kg_101H = data_remaining_tank1_fill_total - data_remaining_tank1_fill_total_lastday;
+                // const kg_102H = data_remaining_tank2_fill_total - data_remaining_tank2_fill_total_lastday;
     
                 const total_tank_fill = data_remaining_tank1_fill_total + data_remaining_tank2_fill_total;
 
                 item.kg_101H = data_remaining_tank1_fill_total;
                 item.kg_102H = data_remaining_tank2_fill_total;
                 item.total_tank_fill = total_tank_fill; 
+
+                // console.log(item)
     
                 return {
                   ...item
                 }
     
-              }
+              // }
     
               
-              return null; // หรือ return ค่าอื่นๆ ตามที่ต้องการเมื่อไม่มีข้อมูลของวันก่อนหน้า
+              // return null; // หรือ return ค่าอื่นๆ ตามที่ต้องการเมื่อไม่มีข้อมูลของวันก่อนหน้า
             })
         );
 
@@ -508,48 +516,48 @@ export const acidconsumed = async (c) => {
     
               const baseDate = new Date(item.UnixTimestamp * 1000); // แปลง Unix Timestamp เป็น Date Object
             
-              // // 1. หาวันเมื่อวาน (ถอยหลังไป 1 วัน) เริ่มต้นที่ 00:00:00
-              // const prevStart = new Date(baseDate);
-              // prevStart.setDate(baseDate.getDate() - 1); // เปลี่ยนจาก +1 เป็น -1
-              // prevStart.setHours(0, 0, 0, 0);
+              // 1. หาวันเมื่อวาน (ถอยหลังไป 1 วัน) เริ่มต้นที่ 00:00:00
+              const prevStart = new Date(baseDate);
+              prevStart.setDate(baseDate.getDate() - 1); // เปลี่ยนจาก +1 เป็น -1
+              prevStart.setHours(0, 0, 0, 0);
     
-              // // 2. หาวันสิ้นสุดของเมื่อวาน (ก็คือจุดเริ่มต้นของวัน baseDate ที่ 00:00:00)
-              // const prevEnd = new Date(baseDate);
-              // prevEnd.setHours(0, 0, 0, 0);
+              // 2. หาวันสิ้นสุดของเมื่อวาน (ก็คือจุดเริ่มต้นของวัน baseDate ที่ 00:00:00)
+              const prevEnd = new Date(baseDate);
+              prevEnd.setHours(0, 0, 0, 0);
     
-              // // แปลงเป็น Seconds (Unix Timestamp)
-              // const prevStartSec = Math.floor(prevStart.getTime() / 1000);
-              // const prevEndSec = Math.floor(prevEnd.getTime() / 1000);
-
-              // 1. หาวันถัดไป (เดินหน้าไป 1 วัน) เริ่มต้นที่ 00:00:00
-              const nextStart = new Date(baseDate); 
-              nextStart.setDate(baseDate.getDate() + 1); // เปลี่ยนจาก -1 เป็น +1
-              nextStart.setHours(0, 0, 0, 0);
-
-              // 2. หาวันสิ้นสุดของวันถัดไป (ก็คือจุดเริ่มต้นของวันถัดไปอีกวันหนึ่ง ที่ 00:00:00)
-              const nextEnd = new Date(baseDate);
-              nextEnd.setDate(baseDate.getDate() + 2); // เปลี่ยนเป็น +2 เพื่อให้ได้จุดเริ่มต้นของวันถัดไปจาก nextStart
-              nextEnd.setHours(0, 0, 0, 0);
-
-              const nextStartSec = Math.floor(nextStart.getTime() / 1000);
-              const nextEndSec = Math.floor(nextEnd.getTime() / 1000);
+              // แปลงเป็น Seconds (Unix Timestamp)
+              const prevStartSec = Math.floor(prevStart.getTime() / 1000);
+              const prevEndSec = Math.floor(prevEnd.getTime() / 1000);
     
               // Query ข้อมูลจากตาราง ScadaDataLogAcid วันก่อนหน้า
-              const nextrows = await db('ScadaDataLogAcid')
+              const prevrows = await db('ScadaDataLogAcid')
                 .select("*")
-                .where('UnixTimestamp', '>=', nextStartSec)
-                .where('UnixTimestamp', '<=', nextEndSec)
+                .where('UnixTimestamp', '>=', prevStartSec)
+                .where('UnixTimestamp', '<=', prevEndSec)
                 .orderBy('UnixTimestamp', 'desc')
                 .first(); // เอาแถวล่าสุดแถวเดียว
+
+                // 1. หาวันถัดไป (เดินหน้าไป 1 วัน) เริ่มต้นที่ 00:00:00
+              // const nextStart = new Date(baseDate); 
+              // nextStart.setDate(baseDate.getDate() + 1); // เปลี่ยนจาก -1 เป็น +1
+              // nextStart.setHours(0, 0, 0, 0);
+
+              // // 2. หาวันสิ้นสุดของวันถัดไป (ก็คือจุดเริ่มต้นของวันถัดไปอีกวันหนึ่ง ที่ 00:00:00)
+              // const nextEnd = new Date(baseDate);
+              // nextEnd.setDate(baseDate.getDate() + 2); // เปลี่ยนเป็น +2 เพื่อให้ได้จุดเริ่มต้นของวันถัดไปจาก nextStart
+              // nextEnd.setHours(0, 0, 0, 0);
+
+              // const nextStartSec = Math.floor(nextStart.getTime() / 1000);
+              // const nextEndSec = Math.floor(nextEnd.getTime() / 1000);
     
               // console.log("rows >>", rows);
     
-              if (nextrows) {
+              if (prevrows) {
     
-                const Aka_Total_ALL_FT_401H = (nextrows.Aka_Total_ALL_FT_401H || 0) - (item.Aka_Total_ALL_FT_401H || 0);
-                const Aka_Total_ALL_FT_402H = (nextrows.Aka_Total_ALL_FT_402H || 0) - (item.Aka_Total_ALL_FT_402H || 0);
-                const Aka_Total_ALL_FT_403H = (nextrows.Aka_Total_ALL_FT_403H || 0) - (item.Aka_Total_ALL_FT_403H || 0);
-                const Aka_Total_ALL_FT_501H = (nextrows.Aka_Total_ALL_FT_501H || 0) - (item.Aka_Total_ALL_FT_501H || 0);
+                const Aka_Total_ALL_FT_401H = (item.Aka_Total_ALL_FT_401H || 0) - (prevrows.Aka_Total_ALL_FT_401H || 0);
+                const Aka_Total_ALL_FT_402H = (item.Aka_Total_ALL_FT_402H || 0) - (prevrows.Aka_Total_ALL_FT_402H || 0);
+                const Aka_Total_ALL_FT_403H = (item.Aka_Total_ALL_FT_403H || 0) - (prevrows.Aka_Total_ALL_FT_403H || 0);
+                const Aka_Total_ALL_FT_501H = (item.Aka_Total_ALL_FT_501H || 0) - (prevrows.Aka_Total_ALL_FT_501H || 0);
 
                 //===  Total NaOH Used today
                 item.usepd1 = Aka_Total_ALL_FT_401H;
@@ -622,18 +630,25 @@ export const reporthcirecieved = async (c) => {
 
         const baseDate = new Date(item.UnixTimestamp * 1000); // แปลง Unix Timestamp เป็น Date Object
 
-        // // 1. หาวันเมื่อวาน (ถอยหลังไป 1 วัน) เริ่มต้นที่ 00:00:00
-        // const prevStart = new Date(baseDate); // แปลง Unix Timestamp เป็น Date Object
-        // prevStart.setDate(baseDate.getDate() - 1); // เปลี่ยนจาก +1 เป็น -1
-        // prevStart.setHours(0, 0, 0, 0);
+        // 1. หาวันเมื่อวาน (ถอยหลังไป 1 วัน) เริ่มต้นที่ 00:00:00
+        const prevStart = new Date(baseDate); // แปลง Unix Timestamp เป็น Date Object
+        prevStart.setDate(baseDate.getDate() - 1); // เปลี่ยนจาก +1 เป็น -1
+        prevStart.setHours(0, 0, 0, 0);
 
-        // // 2. หาวันสิ้นสุดของเมื่อวาน (ก็คือจุดเริ่มต้นของวัน baseDate ที่ 00:00:00)
-        // const prevEnd = new Date(baseDate);
-        // prevEnd.setHours(0, 0, 0, 0);
+        // 2. หาวันสิ้นสุดของเมื่อวาน (ก็คือจุดเริ่มต้นของวัน baseDate ที่ 00:00:00)
+        const prevEnd = new Date(baseDate);
+        prevEnd.setHours(0, 0, 0, 0);
 
-        // // แปลงเป็น Seconds (Unix Timestamp)
-        // const prevStartSec = Math.floor(prevStart.getTime() / 1000);
-        // const prevEndSec = Math.floor(prevEnd.getTime() / 1000);
+        // แปลงเป็น Seconds (Unix Timestamp)
+        const prevStartSec = Math.floor(prevStart.getTime() / 1000);
+        const prevEndSec = Math.floor(prevEnd.getTime() / 1000);
+
+        const prevrows = await db('ScadaDataLogAcid')
+          .select("*")
+          .where('UnixTimestamp', '>=', prevStartSec)
+          .where('UnixTimestamp', '<=', prevEndSec)
+          .orderBy('UnixTimestamp', 'desc')
+          .first(); // เอาแถวล่าสุดแถวเดียว
 
         // 1. หาวันถัดไป (เดินหน้าไป 1 วัน) เริ่มต้นที่ 00:00:00
         const nextStart = new Date(baseDate); 
@@ -656,65 +671,130 @@ export const reporthcirecieved = async (c) => {
             .orderBy('UnixTimestamp', 'desc')
             .first(); // เอาแถวล่าสุดแถวเดียว
 
-        if (nextrows) {
+        const System_Data_Density = item.Density_H || 1;
 
-            // console.log("rows >>:", rows);
+        if (prevrows &&  nextrows) {
 
-            const System_Data_Fill = nextrows.Fill_Kg_H || 0;
-            const System_Data_Density = nextrows.Density_H || 1;
-            const System_Data_Fill_lastday = item.Fill_Kg_H || 0;
-            const System_Data_Density_lastday = item.Density_H || 1;
+              // console.log("rows >>:", rows);
+              // console.log("date >>:", rows);
 
-            const Timestamp_data = new Date(item.UnixTimestamp * 1000);
+              const System_Data_Fill = nextrows.Fill_Kg_H || 0;
+              const System_Data_Fill_lastday = item.Fill_Kg_H || 0;
+              const System_Data_Density_lastday = prevrows.Density_H || 1;
 
-            const constant_tank1_fill = 0.8;
-            const constant_tank2_fill = 0.8;
+              const Timestamp_data = new Date(item.UnixTimestamp * 1000);
 
-            // col A
-            item.dateTime = format(Timestamp_data, 'yyyy-MM-dd');
+              const constant_tank1_fill = 0.8;
+              const constant_tank2_fill = 0.8;
+  
+              // col A
+              item.dateTime = format(Timestamp_data, 'yyyy-MM-dd');
 
-            const LT_PV_m3_LT_101 = nextrows.LT_PV_m3_LT_101H || 0;
-            const data_remaining_tank1_fill = (LT_PV_m3_LT_101 + constant_tank1_fill);
-            // const data_remaining_tank1_fill_total = (data_remaining_tank1_fill * System_Data_Density);
+              const LT_PV_m3_LT_101 = item.LT_PV_m3_LT_101H || 0;
+              const data_remaining_tank1_fill = (LT_PV_m3_LT_101 + constant_tank1_fill);
+              // const data_remaining_tank1_fill_total = (data_remaining_tank1_fill * System_Data_Density);
 
-            const LT_PV_m3_LT_102 = nextrows.LT_PV_m3_LT_102H || 0;
-            const data_remaining_tank2_fill = (LT_PV_m3_LT_102 + constant_tank2_fill);
-            // const data_remaining_tank2_fill_total = (data_remaining_tank2_fill * System_Data_Density);
+              const LT_PV_m3_LT_102 = item.LT_PV_m3_LT_102H || 0;
+              const data_remaining_tank2_fill = (LT_PV_m3_LT_102 + constant_tank2_fill);
+              // const data_remaining_tank2_fill_total = (data_remaining_tank2_fill * System_Data_Density);
 
-            const LT_PV_m3_LT_101_lastday = item.LT_PV_m3_LT_101H || 0;
-            const data_remaining_tank1_fill_lastday = (LT_PV_m3_LT_101_lastday + constant_tank1_fill);
-            // const data_remaining_tank1_fill_total_lastday = (data_remaining_tank1_fill_lastday * System_Data_Density_lastday);
+              const LT_PV_m3_LT_101_lastday = prevrows.LT_PV_m3_LT_101H || 0;
+              const data_remaining_tank1_fill_lastday = (LT_PV_m3_LT_101_lastday + constant_tank1_fill);
+              // const data_remaining_tank1_fill_total_lastday = (data_remaining_tank1_fill_lastday * System_Data_Density_lastday);
 
-            const LT_PV_m3_LT_102_lastday = item.LT_PV_m3_LT_102H || 0;
-            const data_remaining_tank2_fill_lastday = (LT_PV_m3_LT_102_lastday + constant_tank2_fill);
-            // const data_remaining_tank2_fill_total_lastday = (data_remaining_tank2_fill_lastday * System_Data_Density_lastday);
+              const LT_PV_m3_LT_102_lastday = prevrows.LT_PV_m3_LT_102H || 0;
+              const data_remaining_tank2_fill_lastday = (LT_PV_m3_LT_102_lastday + constant_tank2_fill);
+              // const data_remaining_tank2_fill_total_lastday = (data_remaining_tank2_fill_lastday * System_Data_Density_lastday);
 
-            // console.log("data_remaining_tank1_fill_total >>", data_remaining     
-            // col B
-            item.density = System_Data_Density;
-            
-            // col C
-            const data_remaining_fill = (data_remaining_tank1_fill + data_remaining_tank2_fill) * 1000;
-            item.data_remaining_fill = data_remaining_fill;
+              // console.log("data_remaining_tank1_fill_total >>", data_remaining     
+              // col B
+              item.density = System_Data_Density;
+              
+              // col C
+              const data_remaining_fill = (data_remaining_tank1_fill + data_remaining_tank2_fill) * 1000;
+              item.data_remaining_fill = data_remaining_fill;
 
-            // col D
-            const data_remaining_fill_total = data_remaining_fill * System_Data_Density;
-            item.data_remaining_fill_total = data_remaining_fill_total;
+              // col D
+              const data_remaining_fill_total = data_remaining_fill * System_Data_Density;
+              item.data_remaining_fill_total = data_remaining_fill_total;
 
-            const data_remaining_fill_lastday =  (data_remaining_tank1_fill_lastday + data_remaining_tank2_fill_lastday) * 1000;
-            const data_remaining_fill_total_lastday = data_remaining_fill_lastday * System_Data_Density_lastday;
+              const data_remaining_fill_lastday =  (data_remaining_tank1_fill_lastday + data_remaining_tank2_fill_lastday) * 1000;
+              const data_remaining_fill_total_lastday = data_remaining_fill_lastday * System_Data_Density_lastday;
 
-            // col E
-            const Fill_between_day = (data_remaining_fill_total_lastday + System_Data_Fill_lastday) - data_remaining_fill_total;
-            item.Fill_between_day = Fill_between_day;
+              // col E
+              const Fill_between_day = (data_remaining_fill_total_lastday + System_Data_Fill_lastday) - data_remaining_fill_total;
+              item.Fill_between_day = Fill_between_day;
 
-            // col F
-            item.data_Fill =  System_Data_Fill;
+              // col F
+              item.data_Fill =  System_Data_Fill;
 
-            // ส่งค่ากลับไปในแต่ละ item เพื่อนำไปบวกเพิ่มภายหลัง
-            return {
-              ...item,
-            };
+              // ส่งค่ากลับไปในแต่ละ item เพื่อนำไปบวกเพิ่มภายหลัง
+              // return {
+              //   ...item,
+              // };
+        }else if(prevrows){
+
+          const Timestamp_data = new Date(item.UnixTimestamp * 1000);
+
+          item.dateTime = format(Timestamp_data, 'yyyy-MM-dd');
+          item.data_Fill = 0;
+
+          const System_Data_Density_lastday = prevrows.Density_H || 1;
+
+          const LT_PV_m3_LT_101 = item.LT_PV_m3_LT_101H || 0;
+          const data_remaining_tank1_fill = (LT_PV_m3_LT_101 + 0.8) * 1000;
+          // const data_remaining_tank1_fill_total = (data_remaining_tank1_fill * System_Data_Density);
+
+          const LT_PV_m3_LT_102 = item.LT_PV_m3_LT_102H || 0;
+          const data_remaining_tank2_fill = (LT_PV_m3_LT_102 + 0.8) * 1000;
+          // const data_remaining_tank2_fill_total = (data_remaining_tank2_fill * System_Data_Density);
+
+          const LT_PV_m3_LT_101_lastday = prevrows.LT_PV_m3_LT_101H || 0;
+          const data_remaining_tank1_fill_lastday = (LT_PV_m3_LT_101_lastday + 0.8) * 1000;
+          // const data_remaining_tank1_fill_total_lastday = (data_remaining_tank1_fill_lastday * System_Data_Density_lastday);
+
+          const LT_PV_m3_LT_102_lastday = prevrows.LT_PV_m3_LT_102H || 0;
+          const data_remaining_tank2_fill_lastday = (LT_PV_m3_LT_102_lastday + 0.8) * 1000;
+
+          const System_Data_Fill_lastday = item.Fill_Kg_H || 0;
+
+          // col C
+          item.density = System_Data_Density;
+
+          // col D
+          const data_remaining_fill = (data_remaining_tank1_fill + data_remaining_tank2_fill);
+          item.data_remaining_fill = data_remaining_fill;
+
+          // col E
+          const data_remaining_fill_total = data_remaining_fill * System_Data_Density;
+          item.data_remaining_fill_total = data_remaining_fill_total;
+
+          const data_remaining_fill_lastday =  (data_remaining_tank1_fill_lastday + data_remaining_tank2_fill_lastday);
+          const data_remaining_fill_total_lastday = data_remaining_fill_lastday * System_Data_Density_lastday;
+
+          // col F
+          const Fill_between_day = (data_remaining_fill_total_lastday + System_Data_Fill_lastday) - data_remaining_fill_total;
+          item.Fill_between_day = Fill_between_day;
+
+        }else{
+
+          const Timestamp_data = new Date(item.UnixTimestamp * 1000);
+
+          item.dateTime = format(Timestamp_data, 'yyyy-MM-dd');
+
+          item.density = System_Data_Density;
+          item.data_remaining_fill = 0;
+          item.data_remaining_fill_total = 0;
+          item.Fill_between_day = 0;
+          item.data_Fill = 0;
+        }
+
+        if(prevrows){
+
+          // ส่งค่ากลับไปในแต่ละ nextrows เพื่อนำไปบวกเพิ่มภายหลัง
+          return {
+            ...item,
+          };
         }
 
         return null;
@@ -812,23 +892,43 @@ export const reporthcimixed = async (c) => {
           const nextEndSec = Math.floor(nextEnd.getTime() / 1000);
 
           // Query ข้อมูลจากตาราง ScadaDataLogAcid วันก่อน
-          const nextrows = await db('ScadaDataLogAcid')
-              .select("*")
-              .where('UnixTimestamp', '>=', nextStartSec)
-              .where('UnixTimestamp', '<=', nextEndSec)
-              .orderBy('UnixTimestamp', 'desc')
-              .first(); // เอาแถวล่าสุดแถวเดียว
+          // const nextrows = await db('ScadaDataLogAcid')
+          //     .select("*")
+          //     .where('UnixTimestamp', '>=', nextStartSec)
+          //     .where('UnixTimestamp', '<=', nextEndSec)
+          //     .orderBy('UnixTimestamp', 'desc')
+          //     .first(); // เอาแถวล่าสุดแถวเดียว
 
-          if (prevrows) {
-
-            const constant_tank3_Mix = 0.8;
-            const constant_tank4_Store = 1.3;
+          if(prevrows){
 
             const Timestamp_data = new Date(item.UnixTimestamp * 1000);
+            const constant_tank3_Mix = 0.3;
+            const constant_tank4_Store = 1.3;
 
             // col A
             item.dateTime = format(Timestamp_data, 'yyyy-MM-dd');
 
+            
+            // col B
+            item.Count_mix = (item.Count_mix_H || 0);
+
+            // col C
+            const Total_ALL_FT_101 = (item.Aka_Total_ALL_FT_101H || 0);
+            item.Total_ALL_FT_101 = Total_ALL_FT_101;
+
+            // col D
+            const Total_ALL_FT_201 = (item.Aka_Total_ALL_FT_201H || 0);
+            item.Total_ALL_FT_201 = Total_ALL_FT_201;
+
+            const Total_ALL_FT_101_lastday = (prevrows.Aka_Total_ALL_FT_101H || 0);
+            const Total_ALL_FT_201_lastday = (prevrows.Aka_Total_ALL_FT_201H || 0);
+
+            // col E
+            item.chemical_between_day = (Total_ALL_FT_101 - Total_ALL_FT_101_lastday);
+
+            // col F
+            item.ro_between_day = (Total_ALL_FT_201 - Total_ALL_FT_201_lastday);
+            
             // col G
             const LT_PV_m3_LT_301 = item.LT_PV_m3_LT_301H || 0;
             const data_remaining_tank_Mix = (LT_PV_m3_LT_301 + constant_tank3_Mix) * 1000;
@@ -852,47 +952,10 @@ export const reporthcimixed = async (c) => {
             const data_remaining_tank_Store_lastday = (LT_PV_m3_LT_401_lastday + constant_tank4_Store) * 1000;
 
             item.tank_Store_between_day = (data_remaining_tank_Store - data_remaining_tank_Store_lastday);
-          }
-
-          if (nextrows) {
-
-            // console.log("rows >>:", rows);
-
-            // const System_Data_Fill = item.Fill_Kg_N || 0;
-            // const System_Data_Density = item.Density_N || 1;
-            // const System_Data_Fill_lastday = rows.Fill_Kg_N || 0;
-            // const System_Data_Density_lastday = rows.Density_N || 1;
-
-            // const constant_chemical = 4;
-
-            const Timestamp_data = new Date(item.UnixTimestamp * 1000);
-
-            // col A
-            item.dateTime = format(Timestamp_data, 'yyyy-MM-dd');
-
-            // col B
-            item.Count_mix = (nextrows.Count_mix_H || 0);
-
-            // col C
-            const Total_ALL_FT_101 = (nextrows.Aka_Total_ALL_FT_101H || 0);
-            item.Total_ALL_FT_101 = Total_ALL_FT_101;
-
-            // col D
-            const Total_ALL_FT_201 = (nextrows.Aka_Total_ALL_FT_201H || 0);
-            item.Total_ALL_FT_201 = Total_ALL_FT_201;
-
-            const Total_ALL_FT_101_lastday = (item.Aka_Total_ALL_FT_101H || 0);
-            const Total_ALL_FT_201_lastday = (item.Aka_Total_ALL_FT_201H || 0);
-
-            // col E
-            item.chemical_between_day = (Total_ALL_FT_101 - Total_ALL_FT_101_lastday);
-
-            // col F
-            item.ro_between_day = (Total_ALL_FT_201 - Total_ALL_FT_201_lastday);
 
           }
 
-          if(nextrows && prevrows){
+          if(prevrows){
 
             // ส่งค่ากลับไปในแต่ละ nextrows เพื่อนำไปบวกเพิ่มภายหลัง
             return {
@@ -1001,14 +1064,14 @@ export const reporthciconsumed = async (c) => {
       const nextEndSec = Math.floor(nextEnd.getTime() / 1000);
 
       // Query ข้อมูลจากตาราง ScadaDataLogAcid วันก่อน
-      const nextrows = await db('ScadaDataLogAcid')
-        .select("*")
-        .where('UnixTimestamp', '>=', nextStartSec)
-        .where('UnixTimestamp', '<=', nextEndSec)
-        .orderBy('UnixTimestamp', 'desc')
-        .first(); // เอาแถวล่าสุดแถวเดียว
+      // const nextrows = await db('ScadaDataLogAcid')
+      //   .select("*")
+      //   .where('UnixTimestamp', '>=', nextStartSec)
+      //   .where('UnixTimestamp', '<=', nextEndSec)
+      //   .orderBy('UnixTimestamp', 'desc')
+      //   .first(); // เอาแถวล่าสุดแถวเดียว
 
-      if (nextrows && prevrows) {
+      if (prevrows) {
 
           // console.log("rows >>:", rows);
           // const System_Data_Fill = item.Fill_Kg_N || 0;
@@ -1069,8 +1132,8 @@ export const reporthciconsumed = async (c) => {
           item.tank_Store_between_day = (data_remaining_tank_Store - data_remaining_tank_Store_lastday);
 
           // col J
-          const Total_ALL_FT_401_today = (nextrows.Aka_Total_ALL_FT_401H || 0);
-          const Total_ALL_FT_401_lastday = (item.Aka_Total_ALL_FT_401H || 0);
+          const Total_ALL_FT_401_today = (item.Aka_Total_ALL_FT_401H || 0);
+          const Total_ALL_FT_401_lastday = (prevrows.Aka_Total_ALL_FT_401H || 0);
           
           const Total_ALL_FT_401 = Total_ALL_FT_401_today - Total_ALL_FT_401_lastday;
           item.Total_ALL_FT_401 = Total_ALL_FT_401;
@@ -1084,8 +1147,8 @@ export const reporthciconsumed = async (c) => {
           item.Total_ALL_FT_401_ro = Total_ALL_FT_401_ro;
           
           // col M
-          const Total_ALL_FT_402_today = (nextrows.Aka_Total_ALL_FT_402H || 0);
-          const Total_ALL_FT_402_lastday = (item.Aka_Total_ALL_FT_402H || 0);
+          const Total_ALL_FT_402_today = (item.Aka_Total_ALL_FT_402H || 0);
+          const Total_ALL_FT_402_lastday = (prevrows.Aka_Total_ALL_FT_402H || 0);
 
           const Total_ALL_FT_402 = Total_ALL_FT_402_today - Total_ALL_FT_402_lastday;
 
@@ -1100,8 +1163,8 @@ export const reporthciconsumed = async (c) => {
           item.Total_ALL_FT_402_ro = Total_ALL_FT_402_ro;
 
           // col P
-          const Total_ALL_FT_403_today = (nextrows.Aka_Total_ALL_FT_403H || 0);
-          const Total_ALL_FT_403_lastday = (item.Aka_Total_ALL_FT_403H || 0);
+          const Total_ALL_FT_403_today = (item.Aka_Total_ALL_FT_403H || 0);
+          const Total_ALL_FT_403_lastday = (prevrows.Aka_Total_ALL_FT_403H || 0);
 
           const Total_ALL_FT_403 = Total_ALL_FT_403_today - Total_ALL_FT_403_lastday;
 
@@ -1116,8 +1179,8 @@ export const reporthciconsumed = async (c) => {
           item.Total_ALL_FT_403_ro = Total_ALL_FT_403_ro;
 
           // col S
-          const Total_ALL_FT_501_today = (nextrows.Aka_Total_ALL_FT_501H || 0);
-          const Total_ALL_FT_501_lastday = (item.Aka_Total_ALL_FT_501H || 0);
+          const Total_ALL_FT_501_today = (item.Aka_Total_ALL_FT_501H || 0);
+          const Total_ALL_FT_501_lastday = (prevrows.Aka_Total_ALL_FT_501H || 0);
 
           const Total_ALL_FT_501 = Total_ALL_FT_501_today - Total_ALL_FT_501_lastday;
 
@@ -1163,7 +1226,7 @@ export const reporthciconsumed = async (c) => {
           );
       }
 
-      if(nextrows && prevrows){
+      if(prevrows){
 
         // ส่งค่ากลับไปในแต่ละ nextrows เพื่อนำไปบวกเพิ่มภายหลัง
         return {
